@@ -1,0 +1,44 @@
+name: Build · macOS arm64
+
+# 手动触发：在 Apple 芯片的 runner 上打包 arm64 的 DMG，上传为本次运行的 Artifact。
+# 没有 Apple 证书，ad-hoc 签名、不做公证；不构建远端服务进程，也不签名更新源。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      CARGO_INCREMENTAL: 0
+      TARGET: aarch64-apple-darwin
+      SIGNING_MODE: adhoc
+      APPLE_SIGNING_IDENTITY: "-"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+      - uses: ./.github/actions/build-setup
+        with:
+          target: ${{ env.TARGET }}
+          source-sha: ${{ github.sha }}
+      - name: Compile
+        run: |
+          cargo build --release --locked --target "$TARGET" -p winc -p winc-pty
+          cargo xtask icons "target/$TARGET/release/bundle/icons"
+      - name: Bundle app
+        run: bash release/macos/package.sh app "$TARGET"
+      - name: Create DMG
+        run: bash release/macos/package.sh dmg "$TARGET"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: winc-macos-arm64
+          path: target/${{ env.TARGET }}/release/bundle/dmg/*.dmg
+          compression-level: 0
+          if-no-files-found: error
