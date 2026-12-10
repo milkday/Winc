@@ -53,7 +53,7 @@ use winc_pty::protocol::{Event, FromHelper, MAGIC, Modes, Size, Theme, ToHelper,
 
 use super::animation::{Clock, SIDEBAR_ANIMATION};
 use super::{App, CloseRequest, Focus, UserEvent};
-use crate::theme::{Palette, TOP_BAR, TOP_BAR_END};
+use crate::theme::{ISLAND_MARGIN, Palette, TOP_BAR, TOP_BAR_END};
 
 pub(crate) use blocks::{ErrorNav, format_duration};
 pub(crate) use docks::{Dock, DockState};
@@ -480,18 +480,29 @@ pub(crate) fn insert_pane(tabs: &mut Vec<TermTab>, index: usize, tab: TermTab) {
 }
 
 /// 面板标签栏的高度（逻辑像素）：`card` 从顶栏那一行开始时（面板在右边）用 `TOP_BAR`，
-/// 使终端标签和文件标签排在同一行；面板在下面时用 `HEADER`。
+/// 使终端标签和文件标签排在同一行；面板在下面时用 `HEADER`。分割线式布局下卡片从窗口顶边
+/// 开始，标签栏再加上 [`header_lift`]。
 pub(crate) fn header_height(card: Rect) -> f32 {
     if card.y < TOP_BAR_END {
-        TOP_BAR
+        TOP_BAR + header_lift(card)
     } else {
         HEADER
     }
 }
 
+/// 标签栏里标签所在的那一行上方多出的高度：卡片高出 `ISLAND_MARGIN` 的部分（分割线式布局
+/// 下面板在右边时为 `ISLAND_MARGIN`，其余为 0），标签在它下面居中，和文件标签对齐。
+pub(crate) fn header_lift(card: Rect) -> f32 {
+    if card.y < TOP_BAR_END {
+        (ISLAND_MARGIN - card.y).max(0.0)
+    } else {
+        0.0
+    }
+}
+
 /// 第一个标签离面板左边的距离（逻辑像素），与标签上下的留白相同。
 pub(crate) fn tab_inset(card: Rect) -> f32 {
-    (header_height(card) - crate::theme::TAB_HEIGHT) / 2.0
+    (header_height(card) - header_lift(card) - crate::theme::TAB_HEIGHT) / 2.0
 }
 
 /// 面板放不下一整行的零头（行，`0.0..1.0`）。

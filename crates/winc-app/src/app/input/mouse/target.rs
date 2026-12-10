@@ -61,7 +61,7 @@ impl App {
     /// 和可点击的部分、详情中的文字，都不是时为面板本身；不在面板中时为 `None`。
     fn git_panel_target(&self, x: f32, y: f32) -> Option<Target> {
         use crate::app::git::panel::PanelHit;
-        if self.layout.git_divider.contains(x, y) {
+        if divider_grip(self.layout.git_divider).contains(x, y) {
             return Some(Target::GitPanel(PanelHit::Divider));
         }
         if !self.in_git_panel(x, y) {
@@ -99,8 +99,8 @@ impl App {
         let l = &self.layout;
         let mut client = vec![
             l.sidebar_button,
-            l.terminal_divider,
-            l.other_terminal_divider,
+            divider_grip(l.terminal_divider),
+            divider_grip(l.other_terminal_divider),
             l.split_divider,
             l.search,
             self.hits.project,
@@ -660,10 +660,10 @@ impl App {
             return Target::StatusMessage;
         }
         // 终端面板位于右侧时，其标签栏和分隔间距位于顶栏所在的行，需要先于「按下拖动窗口」判断。
-        if l.terminal_divider.contains(x, y) {
+        if divider_grip(l.terminal_divider).contains(x, y) {
             return Target::TerminalDivider(crate::app::terminal::Dock::Primary);
         }
-        if l.other_terminal_divider.contains(x, y) {
+        if divider_grip(l.other_terminal_divider).contains(x, y) {
             return Target::TerminalDivider(crate::app::terminal::Dock::Other);
         }
         if l.split_divider.contains(x, y) {
@@ -1274,4 +1274,20 @@ pub(super) enum Target {
     /// 终端中命令块的色带与吸顶的命令行。
     TerminalBlock(crate::app::terminal::BlockHit),
     None,
+}
+
+/// 卡片间距做成的分隔条（终端面板、Git 面板与编辑区之间）可以拖动的范围：分割线式布局下
+/// 间距只有 1 像素，把较窄的一边放宽到 `ISLAND_GAP`，和卡片式布局一样好拖。
+fn divider_grip(divider: cpui_render::Rect) -> cpui_render::Rect {
+    if divider.w <= 0.0 || divider.h <= 0.0 {
+        return divider;
+    }
+    let grow = |size: f32| ((crate::theme::ISLAND_GAP - size) / 2.0).max(0.0);
+    if divider.w < divider.h {
+        let d = grow(divider.w);
+        cpui_render::Rect::new(divider.x - d, divider.y, divider.w + 2.0 * d, divider.h)
+    } else {
+        let d = grow(divider.h);
+        cpui_render::Rect::new(divider.x, divider.y - d, divider.w, divider.h + 2.0 * d)
+    }
 }

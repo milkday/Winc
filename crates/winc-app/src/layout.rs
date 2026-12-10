@@ -125,6 +125,7 @@ impl Layout {
     /// - `gutter_width`：行号栏的宽度。
     /// - `status_height`：窗口底部留给状态栏的高度。
     /// - `left_end`：应用在顶栏左端绘制的窗口按钮的右端，左端没有按钮时为 0。
+    /// - `islands`：卡片的外边距和间距（卡片式或分割线式）。
     #[allow(clippy::too_many_arguments)]
     pub fn compute(
         width: f32,
@@ -136,6 +137,7 @@ impl Layout {
         gutter_width: f32,
         status_height: f32,
         left_end: f32,
+        islands: Islands,
     ) -> Layout {
         let window = Rect::new(0.0, 0.0, width, height);
         let status = Rect::new(0.0, height - status_height, width, status_height);
@@ -150,14 +152,15 @@ impl Layout {
             .round();
         let visible_w = (full_w * shown.clamp(0.0, 1.0)).round();
         let side_x = visible_w - full_w;
-        // 侧栏占据的一列宽 `full_w`：左侧和上方留出 `ISLAND_MARGIN`，右侧留出卡片间距的一半，
-        // 其余是侧栏卡片。
+        // 侧栏占据的一列宽 `full_w`：左侧和上方留出卡片外边距 `edge`，右侧留出卡片间距的
+        // 一半，其余是侧栏卡片。顶栏里的按钮和标签不论哪种风格都按 `ISLAND_MARGIN` 排在同一行。
         let m = ISLAND_MARGIN;
+        let edge = islands.margin;
         let sidebar = Rect::new(
-            side_x + m,
-            m,
-            full_w - m - ISLAND_GAP / 2.0,
-            (body_h - m).max(0.0),
+            side_x + edge,
+            edge,
+            full_w - edge - islands.gap_left(),
+            (body_h - edge).max(0.0),
         );
         let sidebar_header = Rect::new(sidebar.x, TOP_BAR_END, sidebar.w, SIDEBAR_HEADER);
         let tree = Rect::new(
@@ -171,10 +174,10 @@ impl Layout {
         let splitter_w = if shown >= 1.0 { 6.0 } else { 0.0 };
         let splitter = Rect::new(visible_w - 3.0, 0.0, splitter_w, body_h);
 
-        // 编辑区卡片从侧栏卡片右侧的间距之后开始；侧栏隐藏时与窗口左边缘相隔 `ISLAND_MARGIN`。
-        let main_x = (visible_w + ISLAND_GAP / 2.0).max(m);
-        let main_w = (width - m - main_x).max(0.0);
-        let top_bar = Rect::new(main_x, m, main_w, TOP_BAR);
+        // 编辑区卡片从侧栏卡片右侧的间距之后开始；侧栏隐藏时与窗口左边缘相隔 `edge`。
+        let main_x = (visible_w + islands.gap - islands.gap_left()).max(edge);
+        let main_w = (width - edge - main_x).max(0.0);
+        let top_bar = Rect::new(main_x, edge, main_w, TOP_BAR_END - edge);
 
         // 侧栏开关固定在红绿灯右侧，侧栏展开、收起和动画期间位置不变，连续点击时无需重新定位。
         // 侧栏收起时标签从开关右侧开始，与开关相隔 `TAB_GAP`，和标签之间的间距相同；

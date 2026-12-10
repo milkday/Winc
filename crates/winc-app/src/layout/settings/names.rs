@@ -61,6 +61,7 @@ impl Setting {
             S::BracketGuidesHorizontal => "editor.bracketPairGuidesHorizontal",
             S::HighlightActiveBracketPair => "editor.highlightActiveBracketPair",
             S::StatusBar => "editor.statusBar",
+            S::Islands => "ui.islands",
             S::FullTabNames => "editor.fullTabNames",
             S::CloseTabOnDoubleClick => "editor.closeTabOnDoubleClick",
             S::NewFileOnDoubleClick => "editor.newFileOnDoubleClick",
@@ -260,6 +261,7 @@ impl Setting {
             Setting::HighlightActiveBracketPair => t!("settings-highlight-active-bracket-pair"),
             Setting::EditorRulers => t!("settings-editor-rulers"),
             Setting::StatusBar => t!("settings-status-bar"),
+            Setting::Islands => t!("settings-islands"),
             Setting::FullTabNames => t!("settings-full-tab-names"),
             Setting::CloseTabOnDoubleClick => t!("settings-close-tab-on-double-click"),
             Setting::NewFileOnDoubleClick => t!("settings-new-file-on-double-click"),
@@ -474,6 +476,7 @@ impl Setting {
             }
             Setting::EditorRulers => Some(t!("settings-editor-rulers-desc")),
             Setting::StatusBar => Some(t!("settings-status-bar-desc")),
+            Setting::Islands => Some(t!("settings-islands-desc")),
             Setting::FullTabNames => Some(t!("settings-full-tab-names-desc")),
             Setting::CloseTabOnDoubleClick => Some(t!("settings-close-tab-on-double-click-desc")),
             Setting::NewFileOnDoubleClick => Some(t!("settings-new-file-on-double-click-desc")),

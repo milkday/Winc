@@ -416,7 +416,7 @@ impl App {
         let status_height = if self.status_bar_shown() || self.vim_prompt_open() {
             STATUS_HEIGHT
         } else {
-            ISLAND_MARGIN
+            self.islands().margin
         };
         let rows = match self.bars.find.open && self.editor.active.is_some() {
             true => self.bars.find.row_heights(),
@@ -443,6 +443,7 @@ impl App {
             self.gutter_width(),
             status_height,
             self.left_controls_end(),
+            self.islands(),
         );
         // 缩略图的行高取整到物理像素，行与行之间不出现半个像素的接缝；至少两个物理像素，微缩
         // 字形才有笔画可见。
@@ -702,10 +703,11 @@ impl App {
                 Rect::default(),
             );
         }
+        let island_gap = self.islands().gap;
         let l = &mut self.layout;
-        let gap = if shown < 1.0 { 0.0 } else { ISLAND_GAP };
+        let gap = if shown < 1.0 { 0.0 } else { island_gap };
         let (card, divider) = if right {
-            let room = l.editor.w - terminal::EDITOR_MIN_WIDTH - ISLAND_GAP;
+            let room = l.editor.w - terminal::EDITOR_MIN_WIDTH - island_gap;
             if room < terminal::MIN_WIDTH {
                 return (Rect::default(), Rect::default());
             }
@@ -714,7 +716,7 @@ impl App {
                 _ => terminal::DEFAULT_WIDTH,
             };
             let w = w.clamp(terminal::MIN_WIDTH, room);
-            let shrink = ((w + ISLAND_GAP) * shown).round();
+            let shrink = ((w + island_gap) * shown).round();
             for rect in [&mut l.top_bar, &mut l.tabs, &mut l.editor, &mut l.text] {
                 rect.w = (rect.w - shrink).max(0.0);
             }
@@ -723,11 +725,11 @@ impl App {
             let top = l.top_bar.y;
             let h = l.editor.bottom() - top;
             (
-                Rect::new(l.editor.right() + ISLAND_GAP, top, w, h),
+                Rect::new(l.editor.right() + island_gap, top, w, h),
                 Rect::new(l.editor.right(), top, gap, h),
             )
         } else {
-            let room = l.editor.h - terminal::EDITOR_MIN - ISLAND_GAP;
+            let room = l.editor.h - terminal::EDITOR_MIN - island_gap;
             if room < terminal::MIN_HEIGHT {
                 return (Rect::default(), Rect::default());
             }
@@ -736,12 +738,12 @@ impl App {
                 _ => terminal::DEFAULT_HEIGHT,
             };
             let h = h.clamp(terminal::MIN_HEIGHT, room);
-            let shrink = ((h + ISLAND_GAP) * shown).round();
+            let shrink = ((h + island_gap) * shown).round();
             for rect in [&mut l.editor, &mut l.gutter, &mut l.text] {
                 rect.h = (rect.h - shrink).max(0.0);
             }
             (
-                Rect::new(l.editor.x, l.editor.bottom() + ISLAND_GAP, l.editor.w, h),
+                Rect::new(l.editor.x, l.editor.bottom() + island_gap, l.editor.w, h),
                 Rect::new(l.editor.x, l.editor.bottom(), l.editor.w, gap),
             )
         };

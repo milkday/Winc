@@ -284,6 +284,8 @@ pub struct Config {
     pub tree_show_indent_guides: Option<bool>,
     /// 侧栏中放不下的名称在悬停时是否展开；关闭时改用提示框。未设置时展开。
     pub ui_expand_long_names: Option<bool>,
+    /// 各区域是否显示为彼此留有间距的圆角卡片；关闭时贴边排列，用分割线隔开。未设置时为卡片。
+    pub ui_islands: Option<bool>,
     /// 「在外部终端中打开」使用的终端程序；未设置时使用系统默认的终端程序。
     pub external_terminal: Option<String>,
     /// 是否开启 Vim 模式，默认为否。

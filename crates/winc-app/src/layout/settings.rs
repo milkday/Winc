@@ -185,6 +185,8 @@ pub enum Setting {
     HighlightActiveBracketPair,
     /// 显示状态栏。
     StatusBar,
+    /// 各区域显示为圆角卡片，关闭时用分割线隔开（`ui.islands`）。
+    Islands,
     /// 编辑器的标签按文件名加宽，不截短文件名。
     FullTabNames,
     /// 双击编辑器的标签时关闭该标签（`editor.closeTabOnDoubleClick`）。

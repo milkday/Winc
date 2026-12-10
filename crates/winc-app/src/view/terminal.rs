@@ -24,7 +24,7 @@ use crate::app::MARK_W;
 use crate::app::terminal::strip::{TAB_GAP, TAB_MIN};
 use crate::app::terminal::{
     BAND_X, BlockHit, Dock, FIND_OPTIONS_MIN, FindPart, HeaderHit, TabEnd, TermTab, ViewRow,
-    format_duration, header_height, tab_inset,
+    format_duration, header_height, header_lift, tab_inset,
 };
 use crate::theme::{BUTTON, BUTTON_GAP, BUTTON_SMALL, RADIUS_TAB, TOGGLE_W, readable};
 
@@ -63,7 +63,7 @@ fn draw_aux_drop(app: &App, frame: &mut Frame<'_>) {
     let (x, y) = app.mouse();
     if let Some((_, area)) = app.aux_drop_at(tab, x, y) {
         let area = area.inset(6.0, 6.0);
-        frame.rect_clipped(area, RADIUS_ISLAND - 4.0, p.drop_target, area);
+        frame.rect_clipped(area, RADIUS_ROW, p.drop_target, area);
     }
     let (card, icon_x, cy) = super::draw_move_card(app, frame, tabs::aux_label(tab));
     icons::panel(frame, (icon_x + 6.0, cy), true, p.text_muted, card);
@@ -81,7 +81,7 @@ fn draw_tab_drop(app: &App, frame: &mut Frame<'_>) {
         Some((GroupDrop::Into { at: Some(_), .. }, line)) => frame.rect(line, p.accent),
         Some((_, area)) => {
             let area = area.inset(6.0, 6.0);
-            frame.rect_clipped(area, RADIUS_ISLAND - 4.0, p.drop_target, area);
+            frame.rect_clipped(area, RADIUS_ROW, p.drop_target, area);
         }
         None => {}
     }
@@ -92,7 +92,7 @@ fn draw_tab_drop(app: &App, frame: &mut Frame<'_>) {
             }
             _ => {
                 let area = area.inset(6.0, 6.0);
-                frame.rect_clipped(area, RADIUS_ISLAND - 4.0, p.drop_target, area);
+                frame.rect_clipped(area, RADIUS_ROW, p.drop_target, area);
             }
         }
     }
@@ -689,7 +689,8 @@ fn draw_header(app: &mut App, frame: &mut Frame<'_>, card: Rect) {
     let palette = std::sync::Arc::clone(&app.palette);
     let p = &*palette;
     let header = Rect::new(card.x, card.y, card.w, header_height(card));
-    let y = card.y + (header.h - TAB_H) / 2.0;
+    let lift = header_lift(card);
+    let y = card.y + lift + (header.h - lift - TAB_H) / 2.0;
     // 标签栏与窗口顶栏控件在纵向重叠时才让位：右侧让给窗口按钮，左侧让给侧栏开关。
     let overlaps_header = |rect: Rect| rect.y < header.bottom() && rect.bottom() > header.y;
     let toggle = app.layout.sidebar_button;
@@ -706,7 +707,7 @@ fn draw_header(app: &mut App, frame: &mut Frame<'_>, card: Rect) {
         header.right()
     };
     // 按钮的尺寸和间距与编辑区标签栏相同；标签放不下时「+」紧贴右边的按钮。
-    let button_y = card.y + (header.h - BUTTON) / 2.0;
+    let button_y = card.y + lift + (header.h - lift - BUTTON) / 2.0;
     // 分栏时面板的按钮（运行配置、最大化、换位置、收起）只放在挨着面板右上角的那一栏，
     // 其他栏的右端只有拆分。
     let dock = app.terminal.group_dock(app.terminal.group_at);

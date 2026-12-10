@@ -123,7 +123,7 @@ fn draw_tab_drop(app: &App, frame: &mut Frame<'_>) {
             frame.rect(area, app.palette.accent);
         } else {
             let area = area.inset(6.0, 6.0);
-            frame.rect_clipped(area, RADIUS_ISLAND - 4.0, app.palette.drop_target, area);
+            frame.rect_clipped(area, RADIUS_ROW, app.palette.drop_target, area);
         }
         return;
     }
@@ -133,7 +133,7 @@ fn draw_tab_drop(app: &App, frame: &mut Frame<'_>) {
         }
         Some((_, area)) => {
             let area = area.inset(6.0, 6.0);
-            frame.rect_clipped(area, RADIUS_ISLAND - 4.0, app.palette.drop_target, area);
+            frame.rect_clipped(area, RADIUS_ROW, app.palette.drop_target, area);
         }
         None => {}
     }
@@ -203,6 +203,7 @@ pub fn draw(app: &mut App, frame: &mut Frame<'_>) {
     draw_sidebar_button(app, frame);
     draw_window_controls(app, frame);
     draw_status(app, frame);
+    draw_island_lines(app, frame, git_full);
     draw_island_corners(app, frame, !covered && !git_full, !git_full);
     draw_file_drop(app, frame);
     draw_tree_overflow_closing(app, frame);
@@ -326,6 +327,29 @@ fn draw_modal(app: &mut App, frame: &mut Frame<'_>) {
     alert::draw(app, frame);
 }
 
+/// 分割线式布局（`ui.islands` 关闭）下，在相邻卡片之间的间距和状态栏上沿画分割线；卡片式
+/// 布局下间距露出窗口底色，不画线。`git_full` 为真时最大化的 Git 面板盖住了侧栏和编辑区，
+/// 两者之间不画线。
+fn draw_island_lines(app: &App, frame: &mut Frame<'_>, git_full: bool) {
+    if app.islands_on() {
+        return;
+    }
+    let (l, color) = (&app.layout, app.palette.border);
+    if !git_full && l.sidebar.right() > 0.0 {
+        let x = l.sidebar.right();
+        let line = Rect::new(x, l.sidebar.y, l.editor.x - x, l.sidebar.h);
+        frame.rect(line, color);
+    }
+    for line in [l.terminal_divider, l.other_terminal_divider, l.git_divider] {
+        if line.w > 0.0 && line.h > 0.0 {
+            frame.rect(line, color);
+        }
+    }
+    if l.status.h > 0.0 {
+        frame.rect(Rect::new(l.status.x, l.status.y, l.status.w, 1.0), color);
+    }
+}
+
 /// 把侧栏、编辑区（以及终端面板）的四角改为圆角。
 ///
 /// 卡片内容按直角矩形绘制，最后用窗口底色覆盖四角圆弧外侧的部分；之后绘制的浮层不受影响。
@@ -376,7 +400,7 @@ fn draw_file_drop(app: &App, frame: &mut Frame<'_>) {
         Some(DropZone::Tree(_)) | None => return,
     };
     let area = area.inset(6.0, 6.0);
-    frame.rect_clipped(area, RADIUS_ISLAND - 4.0, app.palette.drop_target, area);
+    frame.rect_clipped(area, RADIUS_ROW, app.palette.drop_target, area);
 }
 
 /// 绘制拖动文件树条目时跟随鼠标的小卡片，位于鼠标右下方，内容为被拖动条目的图标和名称。

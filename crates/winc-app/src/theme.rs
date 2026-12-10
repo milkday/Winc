@@ -695,6 +695,41 @@ pub const TOP_BAR: f32 = 40.0;
 pub const ISLAND_MARGIN: f32 = 6.0;
 /// 侧栏卡片与编辑区卡片之间的间距，拖动调整侧栏宽度的分隔条就在这里。
 pub const ISLAND_GAP: f32 = 6.0;
+/// 侧栏、编辑区、终端和 Git 面板这几张卡片的外边距、间距和圆角（逻辑像素），随
+/// `ui.islands` 在卡片式和分割线式之间切换。
+///
+/// 两种风格下顶栏里的内容（红绿灯、标签、窗口按钮）位置相同：分割线式只是卡片向上铺到窗口
+/// 顶边，[`TOP_BAR_END`] 不变。
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Islands {
+    /// 卡片到窗口边缘的留白。
+    pub margin: f32,
+    /// 相邻卡片之间的间距；分割线式下即分割线的粗细。
+    pub gap: f32,
+    /// 不贴窗口圆角的那些卡片角的圆角半径。
+    pub radius: f32,
+}
+
+impl Islands {
+    /// 卡片式：彼此留有间距的圆角卡片。
+    pub const CARDS: Islands = Islands {
+        margin: ISLAND_MARGIN,
+        gap: ISLAND_GAP,
+        radius: RADIUS_ISLAND,
+    };
+    /// 分割线式：卡片贴边排列，相邻的卡片之间是一条线。
+    pub const FLAT: Islands = Islands {
+        margin: 0.0,
+        gap: 1.0,
+        radius: 0.0,
+    };
+
+    /// 两张左右相邻的卡片之间的间距分给左边卡片的部分；取整，分割线落在整像素上。
+    pub fn gap_left(self) -> f32 {
+        (self.gap / 2.0).ceil()
+    }
+}
+
 /// 顶栏下边缘的纵坐标：卡片上方的留白加顶栏高度。
 pub const TOP_BAR_END: f32 = ISLAND_MARGIN + TOP_BAR;
 /// 状态栏高度。

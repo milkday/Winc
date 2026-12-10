@@ -120,6 +120,7 @@ impl Setting {
             | Setting::DiffInline
             | Setting::DiffCollapse
             | Setting::StatusBar
+            | Setting::Islands
             | Setting::FullTabNames
             | Setting::CloseTabOnDoubleClick
             | Setting::NewFileOnDoubleClick

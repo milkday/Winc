@@ -9,6 +9,20 @@ use super::*;
 const MIN_CONCENTRIC: f32 = 0.5;
 
 impl App {
+    /// 是否使用卡片式布局（`ui.islands`），未设置时为是。
+    pub(crate) fn islands_on(&self) -> bool {
+        self.config.ui_islands != Some(false)
+    }
+
+    /// 当前布局风格下卡片的外边距、间距和圆角。
+    pub(crate) fn islands(&self) -> Islands {
+        if self.islands_on() {
+            Islands::CARDS
+        } else {
+            Islands::FLAT
+        }
+    }
+
     /// 按系统窗口更新 `WindowState::corner_radii`；全屏时窗口没有圆角。
     ///
     /// 在窗口创建、大小改变（含最大化、贴靠与全屏的切换）和窗口装饰改变时调用。
@@ -29,9 +43,10 @@ impl App {
     ///
     /// 卡片的角与窗口的圆角相距（两个方向上都）小于窗口圆角的半径时，与窗口圆角同心：半径为
     /// 窗口圆角减去相距的距离，且不小于 [`MIN_CONCENTRIC`] 倍的窗口圆角。其余的角，以及窗口
-    /// 没有圆角（最大化、贴靠、全屏）时，半径为 `RADIUS_ISLAND`。
+    /// 没有圆角（最大化、贴靠、全屏）时，半径为 [`App::islands`] 的 `radius`。
     pub(crate) fn island_corners(&self, card: Rect) -> [f32; 4] {
         let zoom = self.zoom();
+        let radius = self.islands().radius;
         let window = self.layout.window;
         let left = card.x - window.x;
         let top = card.y - window.y;
@@ -44,7 +59,7 @@ impl App {
             if outer > 0.0 && near(dx) && near(dy) {
                 (outer - dx.max(dy).max(0.0)).max(outer * MIN_CONCENTRIC)
             } else {
-                RADIUS_ISLAND
+                radius
             }
         };
         let [top_left, top_right, bottom_right, bottom_left] = self.window.corner_radii;

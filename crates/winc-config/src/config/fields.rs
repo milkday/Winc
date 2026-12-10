@@ -171,6 +171,7 @@ const UI: &[Field] = &[
     string_field!("font", ui_font),
     bool_field!("animations", ui_animations),
     bool_field!("expandLongNames", ui_expand_long_names),
+    bool_field!("islands", ui_islands),
     Field {
         key: "size",
         read: |config, value, name, problems| {
